@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B1E3A">
+<title>AcadaBee has moved</title>
+<style>
+html,body{margin:0;min-height:100%;background:#0B1E3A;color:#fff;font:700 17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:26rem;margin:0 auto;padding:18vh 24px 24px;text-align:center}
+h1{font-size:28px;line-height:1.15;margin:0 0 12px}
+p{margin:0 0 20px;color:#C9F3FF}
+a{display:inline-block;padding:15px 24px;border-radius:18px;background:#FFC61A;color:#3A2600;text-decoration:none;font-size:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>🐝 AcadaBee has moved!</h1>
+<p>Its new address is play.acadabee.com. Taking you there now.</p>
+<a id="go" href="https://play.acadabee.com/">Go to AcadaBee</a>
+</main>
+<script>
+/* The game moved to its own address on 28 December 2026. This page sends each device there once and brings along what is saved only on that
+   device: learned words and pairs, the chosen world, the sound switch, the news it has seen, and practice that had not been sent yet.
+   It travels behind the "#" of the new address, which a browser never sends to any server.
+   The sign-in and names are not part of it. Nothing is deleted from this device except the old saved copy of the app's files. */
+(function () {
+  "use strict";
+  var NEW = "https://play.acadabee.com/", link = document.getElementById("go");
+  function raw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function get(k) { try { return JSON.parse(raw(k)); } catch (e) { return null; } }
+  function keys(o) { return o && typeof o === "object" && !Array.isArray(o) ? Object.keys(o) : []; }
+  function collect() {
+    if (!raw("ab_who") && !raw("ab_family") && !raw("ab_me")) return null; /* the game was never used here */
+    var day = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+    var d = { snd: raw("ab_snd"), seen: String(get("ab_seen_ver") || ""), who: get("ab_who"), dev: get("ab_dev"), notesSeen: get("ab_notes_seen"), hint: get("ab_notehint") ? 1 : 0 };
+    ["p1", "p2"].forEach(function (p) {
+      var pairs = get("ab_mpairs_" + p), m = {}; keys(pairs).forEach(function (k) { m[k] = keys(pairs[k]); });
+      var x = { w: keys(get("ab_words_" + p)), m: m, world: get("ab_world_" + p), unlock: get("ab_unlock_" + p), last: get("ab_mlast_" + p), rwSeen: get("ab_rw_seen_" + p), day: day, done: get("ab_done_" + p + "_" + day) };
+      if (get("ab_unsyncedg_" + p)) x.prog = get("ab_prog_" + p);
+      if (get("ab_unsynced_" + p)) x.state = get("ab_" + p);
+      d[p] = x;
+    });
+    return d;
+  }
+  function b64(u) { var s = "", i; for (i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function pack(d) {
+    var u = new TextEncoder().encode(JSON.stringify(d)), plain = function () { return "j" + b64(u); };
+    if (!window.CompressionStream || !window.DecompressionStream) return Promise.resolve(plain());
+    return new Response(new Blob([u]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer().then(function (z) { return "z" + b64(new Uint8Array(z)); }).catch(plain);
+  }
+  function tidy() { /* the old saved copy of the app's files, and the helper that serves it */
+    var jobs = [];
+    try { if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } catch (e) {}
+    try { if (window.caches) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf("acadabee-") === 0; }).map(function (k) { return caches.delete(k); })); })); } catch (e) {}
+    return Promise.race([Promise.all(jobs).catch(function () {}), new Promise(function (r) { setTimeout(r, 1500); })]);
+  }
+  var d = null; try { d = collect(); } catch (e) {}
+  (d ? pack(d).then(function (t) { return "#ab1=" + t; }).catch(function () { return "#moved"; }) : Promise.resolve("")).then(function (h) {
+    link.href = NEW + h;
+    return tidy().then(function () { location.replace(NEW + h); });
+  });
+})();
+</script>
+</body>
+</html>

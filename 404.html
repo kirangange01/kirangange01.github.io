@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Nothing here</title>
+<style>html,body{margin:0;background:#0B1E3A;color:#fff;font:700 17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}p{max-width:26rem;margin:0 auto;padding:18vh 24px;text-align:center}a{color:#FFC61A}</style>
+</head>
+<body>
+<p id="t">There is nothing at this address.</p>
+<script>
+/* the AcadaBee game's other pages (School board, Website Studio, school import) keep their names at the new address */
+(function () {
+  var m = /^\/acadabee\/([a-z]+\.html)$/.exec(location.pathname), to = m && "https://play.acadabee.com/" + m[1], t = document.getElementById("t"), a;
+  if (!to) return;
+  t.textContent = "AcadaBee has moved. "; a = document.createElement("a"); a.href = to; a.textContent = "Go to its new address"; t.appendChild(a);
+  location.replace(to);
+})();
+</script>
+</body>
+</html>
